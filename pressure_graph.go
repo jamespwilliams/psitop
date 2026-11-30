@@ -8,32 +8,33 @@ import (
 	"github.com/jamespwilliams/psitop/pressure"
 )
 
-func newPressureGraph(somePressures, fullPressures []pressure.Pressure, graphMetric graphMetric) *widgets.Plot {
-	somePressures = somePressures[max(len(somePressures)-70, 0):]
-	fullPressures = fullPressures[max(len(fullPressures)-70, 0):]
-
-	var someData, fullData []float64
-	for _, p := range somePressures {
-		switch graphMetric {
+func extractGraphSeries(pressures []pressure.Pressure, metric graphMetric) []float64 {
+	if len(pressures) == 0 {
+		return nil
+	}
+	series := make([]float64, 0, len(pressures))
+	for _, p := range pressures {
+		switch metric {
 		case avg10:
-			someData = append(someData, p.Avg10)
+			series = append(series, p.Avg10)
 		case avg60:
-			someData = append(someData, p.Avg60)
+			series = append(series, p.Avg60)
 		default:
-			someData = append(someData, p.Avg300)
+			series = append(series, p.Avg300)
 		}
 	}
+	return series
+}
 
-	for _, p := range fullPressures {
-		switch graphMetric {
-		case avg10:
-			fullData = append(fullData, p.Avg10)
-		case avg60:
-			fullData = append(fullData, p.Avg60)
-		default:
-			fullData = append(fullData, p.Avg300)
-		}
+func newPressureGraph(somePressures, fullPressures []pressure.Pressure, graphMetric graphMetric, maxPoints int) *widgets.Plot {
+	if maxPoints <= 0 {
+		maxPoints = 70
 	}
+	somePressures = somePressures[max(len(somePressures)-maxPoints, 0):]
+	fullPressures = fullPressures[max(len(fullPressures)-maxPoints, 0):]
+
+	someData := extractGraphSeries(somePressures, graphMetric)
+	fullData := extractGraphSeries(fullPressures, graphMetric)
 
 	p := widgets.NewPlot()
 	p.Title = "Pressure"

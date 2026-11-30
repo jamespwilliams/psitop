@@ -6,17 +6,18 @@ type graphMetric int
 
 const (
 	resourceAll    resource = "all"
-	resourceCPU             = "resourceCPU"
-	resourceMemory          = "resourceMemory"
-	resourceIO              = "resourceIO"
+	resourceCPU    resource = "resourceCPU"
+	resourceMemory resource = "resourceMemory"
+	resourceIO     resource = "resourceIO"
+	resourceIRQ    resource = "resourceIRQ"
 
 	avg10  graphMetric = 10
 	avg60  graphMetric = 60
 	avg300 graphMetric = 300
 
 	some pressureType = "some"
-	full              = "full"
-	both              = "both"
+	full pressureType = "full"
+	both pressureType = "both"
 )
 
 func (k resource) tabIndex() int {
@@ -29,6 +30,8 @@ func (k resource) tabIndex() int {
 		return 2
 	case resourceIO:
 		return 3
+	case resourceIRQ:
+		return 4
 	default:
 		return -1
 	}
